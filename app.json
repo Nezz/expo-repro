@@ -1,11 +1,9 @@
 {
   "expo": {
-    "name": "screens-addviewat",
-    "slug": "screens-addviewat",
-    "scheme": "screensaddviewat",
+    "name": "screens-v5-pop",
+    "slug": "screens-v5-pop",
     "android": {
-      "package": "com.example.screensaddviewat"
-    },
-    "plugins": ["expo-router"]
+      "package": "com.example.screensv5pop"
+    }
   }
 }
