@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "blank-pop",
+    "slug": "blank-pop",
+    "scheme": "blankpop",
+    "android": {
+      "package": "com.example.blankpop"
+    },
+    "plugins": ["expo-router"]
+  }
+}

@@ -1,0 +1,47 @@
+--- a/build/layouts/experimental-stack/ExperimentalStackView.js
++++ b/build/layouts/experimental-stack/ExperimentalStackView.js
+@@ -81,11 +81,21 @@
+ ]);
+ function ExperimentalStackView({ state, emit, pop, descriptors, isPreloaded, isRemovalPrevented }) {
+     const { setNextDismissedKey } = (0, _useDismissedRouteError.useDismissedRouteError)(state, isPreloaded);
++    // Keep a route that was popped in JS rendered with activityMode="detached" until Stack v5 calls onDismiss.
++    const nativelyDismissed = _react().useRef(new Set()).current;
++    const [previous, setPrevious] = _react().useState({ routes: state.routes, descriptors });
++    const [closing, setClosing] = _react().useState([]);
++    if (previous.routes !== state.routes || previous.descriptors !== descriptors) {
++        const keys = new Set(state.routes.map((route)=>route.key));
++        const removed = previous.routes.filter((route)=>!keys.has(route.key) && !nativelyDismissed.has(route.key)).map((route)=>({ route, descriptor: previous.descriptors[route.key] }));
++        setPrevious({ routes: state.routes, descriptors });
++        if (removed.length > 0) setClosing((items)=>[...items.filter((item)=>!keys.has(item.route.key)), ...removed]);
++    }
++    const rendered = [...state.routes.map((route)=>({ route, descriptor: descriptors[route.key], isClosing: false })), ...closing.map((item)=>({ ...item, isClosing: true }))];
+     return /*#__PURE__*/ (0, _jsxruntime().jsx)(_reactnative().View, {
+         style: styles.container,
+         children: /*#__PURE__*/ (0, _jsxruntime().jsx)(_reactnativescreens.StackV5.Host, {
+-            children: state.routes.map((route)=>{
+-                const descriptor = descriptors[route.key];
++            children: rendered.map(({ route, descriptor, isClosing })=>{
+                 const routeIsPreloaded = isPreloaded(route.key);
+                 const routeIsRemovalPrevented = isRemovalPrevented(route.key);
+                 const options = descriptor.options;
+@@ -94,8 +104,11 @@
+                     routeName: route.name,
+                     descriptor: descriptor,
+                     options: options,
+-                    isPreloaded: routeIsPreloaded,
++                    isPreloaded: routeIsPreloaded || isClosing,
+                     preventNativeDismiss: routeIsRemovalPrevented,
++                    onDismiss: ()=>{
++                        setClosing((items)=>items.filter((item)=>item.route.key !== route.key));
++                    },
+                     onWillAppear: ()=>{
+                         emit({
+                             type: 'transitionStart',
+@@ -136,6 +149,7 @@
+                         // Native dismissal (e.g. swipe-to-dismiss). JS state still has the route —
+                         // catch up by dispatching pop and arming useDismissedRouteError so a stale
+                         // `usePreventRemove` surfaces an actionable console.error.
++                        nativelyDismissed.add(route.key);
+                         pop(1, route.key);
+                         setNextDismissedKey(route.key);
+                     },

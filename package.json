@@ -1,0 +1,31 @@
+{
+  "name": "expo-router-experimental-stack-blank-pop",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "private": true,
+  "scripts": {
+    "android": "expo run:android --variant release"
+  },
+  "dependencies": {
+    "expo": "~58.1.0",
+    "expo-constants": "~58.0.15",
+    "expo-linking": "~58.0.17",
+    "expo-router": "~58.0.33",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "5.0.0-beta.2"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~6.0.3"
+  },
+  "expo": {
+    "install": {
+      "exclude": [
+        "react-native-screens"
+      ]
+    }
+  }
+}
