@@ -1,0 +1,24 @@
+appId: dev.repro.expovideoexit
+---
+- launchApp
+- tapOn: Enter fullscreen
+# The app calls exitFullscreen() 3 s after onFullscreenEnter; AVKit's fullscreen closes.
+- extendedWaitUntil:
+    visible: Enter fullscreen
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 3000
+- assertVisible: enters 1 exits 0
+- takeScreenshot: after-programmatic-exit
+- tapOn: Enter fullscreen
+# On the iOS 27.1 simulator the window stays in landscape after the exit while the device is
+# in portrait, and Maestro's tap on the button lands on the video. Tap the button's point then.
+- runFlow:
+    when:
+      visible: Enter fullscreen
+    commands:
+      - tapOn:
+          point: "31%,50%"
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: second-enter-blank
