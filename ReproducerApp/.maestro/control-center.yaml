@@ -1,6 +1,6 @@
 # Opens Control Center over the app for a few seconds, which makes it
 # inactive, then checks the rAF rate it logged meanwhile. Expected: at most
-# the display's rate. Fails on React Native 0.88.1.
+# the display's rate. Fails on React Native 0.89.1.
 appId: org.reactjs.native.example.ReproducerApp
 ---
 - launchApp:
@@ -21,4 +21,7 @@ appId: org.reactjs.native.example.ReproducerApp
 - extendedWaitUntil:
     visible: 'active: [0-9]+ rAF callbacks/s'
     timeout: 5000
-- assertNotVisible: 'inactive: [0-9]{4,} rAF callbacks/s'
+# assertNotVisible would wait until the lines have scrolled off, and pass.
+- extendedWaitUntil:
+    notVisible: 'inactive: [0-9]{4,} rAF callbacks/s'
+    timeout: 1000
